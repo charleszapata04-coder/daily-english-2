@@ -1,0 +1,29 @@
+name: Construir APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generar carpetas de plataforma
+        run: flutter create . --platforms=android --org com.dailyenglish
+      - name: Parchear Android
+        run: python3 tools/patch_android.py
+      - run: flutter pub get
+      - name: Construir APK
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-english-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
