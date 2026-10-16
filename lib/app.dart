@@ -1,0 +1,116 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'screens/shell/main_shell.dart';
+import 'services/speech_service.dart';
+import 'screens/welcome/welcome_screen.dart';
+import 'state/app_state.dart';
+import 'theme/app_theme.dart';
+
+/// Widget raíz. Decide si mostrar la bienvenida (onboarding pendiente) o
+/// ir directo al shell principal, según el perfil cargado desde disco.
+class DailyEnglishApp extends StatefulWidget {
+  const DailyEnglishApp({super.key});
+
+  @override
+  State<DailyEnglishApp> createState() => _DailyEnglishAppState();
+}
+
+class _DailyEnglishAppState extends State<DailyEnglishApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Calienta la voz un instante después de abrir, para que la primera
+    // frase no tarde.
+    Future<void>.delayed(const Duration(seconds: 2), SpeechService.instance.warmUp);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+      // ignore: discarded_futures
+      context.read<AppState>().flush();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textScale = context.select<AppState, double>((s) => s.profile.textScale);
+    return MaterialApp(
+      title: 'Daily English',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      // El tema claro es el predeterminado; el oscuro sigue la
+      // configuración del sistema cuando esté disponible.
+      themeMode: ThemeMode.light,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
+      home: const _RootDecider(),
+    );
+  }
+}
+
+class _RootDecider extends StatelessWidget {
+  const _RootDecider();
+
+  @override
+  Widget build(BuildContext context) {
+    final appState = context.watch<AppState>();
+    if (appState.loading) {
+      return const _Splash();
+    }
+    if (appState.profile.onboardingComplete) {
+      return const MainShell();
+    }
+    return const WelcomeScreen();
+  }
+}
+
+/// Pantalla de carga con el logo mientras se lee el progreso guardado.
+class _Splash extends StatelessWidget {
+  const _Splash();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF14704A), Color(0xFF1B8A5A), Color(0xFF2FB5A0)],
+          ),
+        ),
+        child: const Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(CupertinoIcons.book_fill, color: Colors.white, size: 84),
+              SizedBox(height: 18),
+              Text(
+                'Daily English',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

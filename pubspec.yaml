@@ -1,0 +1,37 @@
+name: daily_english
+description: "Daily English — aprende inglés con una clase diaria, 20 palabras nuevas y repaso con repetición espaciada."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  # Estado de la aplicación (ChangeNotifier + Provider: simple, sin dependencias pesadas).
+  provider: ^6.1.2
+  # Persistencia local simple basada en key-value (ver lib/services/storage_service.dart).
+  shared_preferences: ^2.3.2
+  # Formateo de fechas (racha, "hoy", actividad de los últimos 7 días).
+  intl: ^0.19.0
+  # Planificador de repetición espaciada FSRS real (no una variante casera):
+  # paquete del mismo equipo/organización que define el algoritmo
+  # (open-spaced-repetition), usado también por Anki moderno. Ver
+  # lib/services/fsrs_service.dart para cómo se integra.
+  fsrs: ^2.0.1
+  # Audio: voz del sistema (funciona sin internet si el idioma está descargado).
+  flutter_tts: ^4.0.2
+  # Recordatorio diario (notificación local programada).
+  flutter_local_notifications: ^17.2.2
+  timezone: ^0.9.4
+  flutter_timezone: ^2.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

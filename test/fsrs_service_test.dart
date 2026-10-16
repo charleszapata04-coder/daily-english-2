@@ -1,0 +1,192 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fsrs/fsrs.dart' as fsrs;
+
+import 'package:daily_english/services/fsrs_service.dart';
+
+void main() {
+  late FsrsService service;
+
+  setUp(() {
+    service = FsrsService();
+  });
+
+  fsrs.Card newCard() => fsrs.Card(cardId: 1);
+
+  group('FsrsService.review', () {
+    test('calificar una tarjeta nueva registra lastReview y programa un vencimiento futuro', () {
+      final now = DateTime.now();
+      final result = service.review(newCard(), fsrs.Rating.good, at: now);
+
+      expect(result.lastReview, isNotNull);
+      expect(result.due.isAfter(now) || result.due.isAtSameMomentAs(now), isTrue);
+      expect(result.stability, isNotNull);
+      expect(result.difficulty, isNotNull);
+    });
+
+    test('"Otra vez" nunca programa un vencimiento más lejano que "Fácil"', () {
+      final now = DateTime.now();
+      final again = service.review(newCard(), fsrs.Rating.again, at: now);
+      final easy = service.review(newCard(), fsrs.Rating.easy, at: now);
+
+      expect(
+        again.due.isBefore(easy.due) || again.due.isAtSameMomentAs(easy.due),
+        isTrue,
+      );
+    });
+
+    test('dos tarjetas con historiales distintos terminan con vencimientos distintos', () {
+      final now = DateTime.now();
+      var cardA = newCard();
+      var cardB = newCard();
+
+      // cardA: siempre "Fácil" (debería crecer más rápido que cardB).
+      cardA = service.review(cardA, fsrs.Rating.easy, at: now);
+      cardA = service.review(cardA, fsrs.Rating.easy, at: now.add(const Duration(days: 2)));
+
+      // cardB: siempre "Difícil".
+      cardB = service.review(cardB, fsrs.Rating.hard, at: now);
+      cardB = service.review(cardB, fsrs.Rating.hard, at: now.add(const Duration(days: 2)));
+
+      expect(cardA.due.isAfter(cardB.due), isTrue);
+    });
+
+    test('una tarjeta que pasó por "Bien" varias veces entra en estado Review', () {
+      final now = DateTime.now();
+      var card = newCard();
+      card = service.review(card, fsrs.Rating.good, at: now);
+      card = service.review(card, fsrs.Rating.good, at: now.add(const Duration(days: 2)));
+      card = service.review(card, fsrs.Rating.good, at: now.add(const Duration(days: 8)));
+
+      expect(card.state, fsrs.State.review);
+    });
+
+    test('un fallo ("Otra vez") después de estar en Review mueve a Relearning', () {
+      final now = DateTime.now();
+      var card = newCard();
+      card = service.review(card, fsrs.Rating.good, at: now);
+      card = service.review(card, fsrs.Rating.good, at: now.add(const Duration(days: 2)));
+      card = service.review(card, fsrs.Rating.good, at: now.add(const Duration(days: 8)));
+      expect(card.state, fsrs.State.review);
+
+      card = service.review(card, fsrs.Rating.again, at: now.add(const Duration(days: 20)));
+      expect(card.state, fsrs.State.relearning);
+    });
+  });
+
+  group('FsrsService — fase de aprendizaje con pasos fijos', () {
+    final t0 = DateTime.utc(2026, 1, 1, 12);
+
+    test('tarjeta nueva: Otra vez 1 min, Difícil 10 min, Bien 1 día, Fácil 3 días', () {
+      final preview = service.previewDueDates(newCard(), at: t0);
+
+      expect(preview[fsrs.Rating.again]!.difference(t0), const Duration(minutes: 1));
+      expect(preview[fsrs.Rating.hard]!.difference(t0), const Duration(minutes: 10));
+      expect(preview[fsrs.Rating.good]!.difference(t0), const Duration(days: 1));
+      expect(preview[fsrs.Rating.easy]!.difference(t0), const Duration(days: 3));
+    });
+
+    test('Otra vez y Difícil dejan la tarjeta aprendiendo; Bien y Fácil la gradúan a Review', () {
+      expect(service.review(newCard(), fsrs.Rating.again, at: t0).state, fsrs.State.learning);
+      expect(service.review(newCard(), fsrs.Rating.hard, at: t0).state, fsrs.State.learning);
+      expect(service.review(newCard(), fsrs.Rating.good, at: t0).state, fsrs.State.review);
+      expect(service.review(newCard(), fsrs.Rating.easy, at: t0).state, fsrs.State.review);
+    });
+
+    test('una tarjeta en aprendizaje sigue con los pasos fijos hasta graduarse', () {
+      final afterAgain = service.review(newCard(), fsrs.Rating.again, at: t0);
+      final t1 = t0.add(const Duration(minutes: 2));
+      final preview = service.previewDueDates(afterAgain, at: t1);
+
+      expect(preview[fsrs.Rating.again]!.difference(t1), const Duration(minutes: 1));
+      expect(preview[fsrs.Rating.good]!.difference(t1), const Duration(days: 1));
+
+      final graduated = service.review(afterAgain, fsrs.Rating.good, at: t1);
+      expect(graduated.state, fsrs.State.review);
+    });
+
+    test('ya graduada, el intervalo lo decide FSRS (no el paso fijo de 1 día)', () {
+      final graduated = service.review(newCard(), fsrs.Rating.good, at: t0);
+      final t1 = t0.add(const Duration(days: 1));
+      final second = service.review(graduated, fsrs.Rating.good, at: t1);
+
+      expect(second.state, fsrs.State.review);
+      expect(second.due.difference(t1) > const Duration(days: 1), isTrue);
+    });
+
+    test('fallar una tarjeta en Review ("Otra vez") la manda a Relearning con 1 minuto', () {
+      var card = service.review(newCard(), fsrs.Rating.good, at: t0);
+      card = service.review(card, fsrs.Rating.good, at: t0.add(const Duration(days: 1)));
+      expect(card.state, fsrs.State.review);
+
+      final tFail = t0.add(const Duration(days: 10));
+      final lapsed = service.review(card, fsrs.Rating.again, at: tFail);
+
+      expect(lapsed.state, fsrs.State.relearning);
+      expect(lapsed.due.difference(tFail), const Duration(minutes: 1));
+    });
+  });
+
+  group('FsrsService.formatInterval', () {
+    test('minutos, horas y días con redondeo', () {
+      expect(FsrsService.formatInterval(const Duration(minutes: 1)), '1 min');
+      expect(FsrsService.formatInterval(const Duration(minutes: 10)), '10 min');
+      expect(FsrsService.formatInterval(const Duration(hours: 3)), '3 h');
+      expect(FsrsService.formatInterval(const Duration(days: 1)), '1 día');
+      expect(FsrsService.formatInterval(const Duration(days: 3)), '3 días');
+    });
+
+    test('una diferencia de reloj de pocos segundos no cambia el texto', () {
+      expect(
+        FsrsService.formatInterval(const Duration(hours: 23, minutes: 59, seconds: 58)),
+        '1 día',
+      );
+      expect(FsrsService.formatInterval(const Duration(seconds: 58)), '1 min');
+      expect(FsrsService.formatInterval(Duration.zero), 'ahora');
+    });
+  });
+
+  group('FsrsService.retrievability', () {
+    test('una tarjeta nunca repasada tiene retrievability 0 (no se puede medir aún)', () {
+      expect(service.retrievability(newCard()), 0);
+    });
+
+    test('la retrievability siempre está entre 0 y 1', () {
+      final now = DateTime.now();
+      final card = service.review(newCard(), fsrs.Rating.good, at: now);
+      final r = service.retrievability(card, at: now.add(const Duration(days: 3)));
+      expect(r, greaterThanOrEqualTo(0));
+      expect(r, lessThanOrEqualTo(1));
+    });
+
+    test('mientras más pasa el tiempo sin repasar, más baja la retrievability', () {
+      final now = DateTime.now();
+      final card = service.review(newCard(), fsrs.Rating.good, at: now);
+      final soon = service.retrievability(card, at: now.add(const Duration(days: 1)));
+      final later = service.retrievability(card, at: now.add(const Duration(days: 10)));
+      expect(later, lessThan(soon));
+    });
+  });
+
+  group('FsrsService.previewDueDates', () {
+    test('no modifica la tarjeta original (es solo una vista previa)', () {
+      final now = DateTime.now();
+      final card = newCard();
+      service.previewDueDates(card, at: now);
+
+      expect(card.lastReview, isNull);
+      expect(card.state, fsrs.State.learning);
+    });
+
+    test('da una fecha distinta por cada una de las 4 calificaciones', () {
+      final now = DateTime.now();
+      final preview = service.previewDueDates(newCard(), at: now);
+
+      expect(preview.keys.toSet(), fsrs.Rating.values.toSet());
+      expect(
+        preview[fsrs.Rating.again]!.isBefore(preview[fsrs.Rating.easy]!) ||
+            preview[fsrs.Rating.again]!.isAtSameMomentAs(preview[fsrs.Rating.easy]!),
+        isTrue,
+      );
+    });
+  });
+}
