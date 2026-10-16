@@ -1,5 +1,4 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -17,7 +16,15 @@ class ReminderService {
     if (_init) return;
     tzdata.initializeTimeZones();
     try {
-      tz.setLocalLocation(tz.getLocation(await FlutterTimezone.getLocalTimezone()));
+      // Sin plugin extra: busca una zona IANA con el mismo desfase actual.
+      final off = DateTime.now().timeZoneOffset.inMilliseconds;
+      final now = DateTime.now().millisecondsSinceEpoch;
+      for (final loc in tz.timeZoneDatabase.locations.values) {
+        if (loc.timeZone(now).offset == off) {
+          tz.setLocalLocation(loc);
+          break;
+        }
+      }
     } catch (_) {}
     const settings = InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),

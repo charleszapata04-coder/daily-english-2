@@ -26,7 +26,6 @@ dependencies:
   # Recordatorio diario (notificación local programada).
   flutter_local_notifications: ^17.2.2
   timezone: ^0.9.4
-  flutter_timezone: ^2.1.0
 
 dev_dependencies:
   flutter_test:
