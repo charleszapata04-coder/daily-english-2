@@ -26,4 +26,11 @@ elif groovy.exists():
     if 'desugar_jdk_libs' not in g:
         g += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'\n}\n"
     groovy.write_text(g)
+
+# Plugins con JVM target distinto (Java 11 vs Kotlin 1.8): no fallar por eso
+gp = pathlib.Path('android/gradle.properties')
+gt = gp.read_text() if gp.exists() else ''
+if 'kotlin.jvm.target.validation.mode' not in gt:
+    gt += '\nkotlin.jvm.target.validation.mode=ignore\n'
+gp.write_text(gt)
 print('Android parcheado')
