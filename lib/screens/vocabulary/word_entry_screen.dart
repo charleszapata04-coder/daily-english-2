@@ -6,6 +6,7 @@ import '../../data/dictionary_entries.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/speak_button.dart';
+import '../../theme/app_icons.dart';
 
 /// Ficha de una palabra: formas, frases en presente/pasado/futuro, frases por
 /// contexto, mini-clase (explicación + dato de nativos) y práctica rápida.
@@ -64,9 +65,17 @@ class _WordEntryScreenState extends State<WordEntryScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${emoji ?? ''} $title'.trim(),
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(letterSpacing: 1.2, fontWeight: FontWeight.w800, color: c)),
+            Row(children: [
+              if (emoji != null) ...[
+                Icon(AppIcons.spec(emoji).$1, size: 18, color: c),
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: Text(title,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                        letterSpacing: 1.2, fontWeight: FontWeight.w800, color: c)),
+              ),
+            ]),
             const SizedBox(height: 10),
             child,
           ],

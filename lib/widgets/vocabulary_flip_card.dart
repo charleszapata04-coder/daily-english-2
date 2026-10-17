@@ -7,6 +7,7 @@ import '../models/vocabulary_word.dart';
 import '../theme/app_colors.dart';
 import 'speak_button.dart';
 import 'marked_text.dart';
+import '../theme/app_icons.dart';
 
 /// Tarjeta de vocabulario con animación de volteo (frente: inglés,
 /// reverso: significado + ejemplo). El audio solo se muestra si la
@@ -144,8 +145,7 @@ class _VocabularyFlipCardState extends State<VocabularyFlipCard>
           if (WordEmoji.of(widget.word.id) != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
-              child: Text(WordEmoji.of(widget.word.id)!,
-                  style: const TextStyle(fontSize: 44)),
+              child: IconBadge(WordEmoji.of(widget.word.id)!, size: 72),
             ),
           Text(
             widget.word.spanish,

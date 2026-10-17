@@ -199,5 +199,18 @@ class LessonNotes {
     'l_c192': 'Las colocaciones adjetivo + sustantivo suenan naturales: «heavy rain», NO «strong rain». Solo se aprenden con el uso.',
     'l_c193': '«Reach a conclusion» y «draw attention to» son colocaciones formales. Las usan los escritores y los hablantes cultos.',
     'l_c194': 'Con los adverbios: «deeply grateful», «highly unlikely». Cada adverbio combina con ciertos adjetivos, no con todos.',
+    'l_c195': 'What + sujeto + verbo + is pone énfasis: «What I need is a break». Con «It was… that/who» destacas lo que importa o corriges un dato.',
+    'l_c196': '«Would rather» y «had better» van con verbo base, sin «to». «It\'s time» pide pasado simple con sentido presente: «It\'s time we left».',
+    'l_c197': '«It is said that…» y «He is said to…» son pasivas de opinión. Para pasado usa «to have + participio»: «He is said to have left».',
+    'l_c198': 'Cada adjetivo exige su preposición: «fond of», «keen on», «responsible for». Tras la preposición el verbo va en -ing.',
+    'l_c199': 'No existe «depend of» ni «consist in»: se dice «depend on» y «consist of». Tras «object to» va -ing: «I object to paying».',
+    'l_c200': '«Fairly» es suave, «rather» suena algo negativo, «quite» varía. «So» va con adjetivo; «such» con sustantivo: «such a long day».',
+    'l_c201': 'Para no repetir: «one/ones», «I think so», «I hope not», «So do I». El auxiliar debe coincidir con el tiempo de la primera frase.',
+    'l_c202': 'Formal: sin contracciones, frases completas y verbos como «obtain» o «request». Informal: contracciones y phrasal verbs como «get» o «ask for».',
+    'l_c203': 'Suaviza lo que dices con «seems to», «tends to», «might» y «to some extent». En inglés profesional es raro afirmar de forma absoluta.',
+    'l_c204': '«Yours sincerely» si sabes el nombre; «Yours faithfully» con «Dear Sir or Madam». Evita contracciones y abreviaturas en correos formales.',
+    'l_c205': 'Un ensayo B2: introducción con tesis, dos párrafos de argumentos y una conclusión. Usa conectores y una idea por párrafo.',
+    'l_c206': 'Los prefijos cambian el significado sin cambiar la ortografía de la base: «dis + appear = disappear», «mis + understand = misunderstand».',
+    'l_c207': 'Los sufijos cambian la categoría de la palabra: «reliable → reliably → reliability». La -y final pasa a -i: «happy → happiness».',
   };
 }

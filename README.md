@@ -466,7 +466,7 @@ Bloque 1 (clases 145-194, 500 palabras): condicionales mixtos, estilo indirecto 
 - **Más rápida:** `DemoContent` indexa clases, palabras y unidades una sola vez (antes cada búsqueda recorría ~2.000 palabras); `StorageService` guarda en caché en memoria y escribe al disco agrupado (300 ms) y al pasar a segundo plano (`AppState.flush`); el historial de repasos se limita a 3.000; `AppState` memoriza las clases y palabras desbloqueadas; la pantalla Curso solo construye lo visible; la voz se calienta al abrir.
 - **Más bonita:** Curso como camino por niveles; transiciones tipo iOS en todas las plataformas; rebote y vibración al responder; XP que sube contando; confeti.
 
-## Extras por clase (194 clases)
+## Extras por clase (207 clases)
 Cada clase termina con una parte «Así hablan los nativos»: diálogo real con audio, un dato de lo que hacen los hablantes nativos (reducciones, muletillas, registro) y cómo practicarlo. Datos en `lib/data/lesson_extras.dart`.
 
 ## Vocabulario: Frases y Palabras

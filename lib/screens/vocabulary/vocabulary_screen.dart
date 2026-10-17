@@ -17,6 +17,7 @@ import '../../widgets/app_card.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/vocabulary_flip_card.dart';
 import '../shell/main_shell.dart';
+import '../../theme/app_icons.dart';
 
 /// Pantalla de Vocabulario con las 3 secciones pedidas: palabras de HOY
 /// (la clase actual), ANTERIOR (clases ya completadas, organizadas por
@@ -513,7 +514,7 @@ class _WordRow extends StatelessWidget {
         child: Row(
           children: [
             if (WordEmoji.of(word.id) != null) ...[
-              Text(WordEmoji.of(word.id)!, style: const TextStyle(fontSize: 26)),
+              IconBadge(WordEmoji.of(word.id)!, size: 42),
               const SizedBox(width: 12),
             ],
             Expanded(

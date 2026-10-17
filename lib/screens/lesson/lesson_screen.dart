@@ -23,6 +23,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/confetti_burst.dart';
 import '../../widgets/primary_button.dart';
+import '../../theme/app_icons.dart';
 
 /// Pantalla de clase: explicación por secciones (una a la vez, con
 /// Siguiente/Atrás) + ejercicios de selección múltiple, uno por pantalla.
@@ -349,8 +350,8 @@ class _ExplanationViewState extends State<_ExplanationView> {
           ),
           child: Row(
             children: [
-              Text(LessonStyle.emoji(lesson.title, lesson.levelCode),
-                  style: const TextStyle(fontSize: 36)),
+              IconBadge(LessonStyle.emoji(lesson.title, lesson.levelCode),
+                  size: 52, onDark: true),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -560,9 +561,15 @@ class _ExplanationViewState extends State<_ExplanationView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('$emoji  $title',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                      letterSpacing: 1.3, fontWeight: FontWeight.w800, color: c)),
+              Row(children: [
+                Icon(AppIcons.spec(emoji).$1, size: 18, color: c),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(title,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                          letterSpacing: 1.3, fontWeight: FontWeight.w800, color: c)),
+                ),
+              ]),
               const SizedBox(height: 10),
               child,
             ],
@@ -631,7 +638,7 @@ class _ExplanationViewState extends State<_ExplanationView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('💡', style: TextStyle(fontSize: 44)),
+            Icon(AppIcons.spec('💡').$1, size: 40, color: AppColors.warning),
             const SizedBox(height: 10),
             Text('NOTA IMPORTANTE',
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -691,7 +698,7 @@ class _WordsToday extends StatelessWidget {
                   side: BorderSide.none,
                   avatar: WordEmoji.of(w.id) == null
                       ? null
-                      : Text(WordEmoji.of(w.id)!, style: const TextStyle(fontSize: 16)),
+                      : Icon(AppIcons.spec(WordEmoji.of(w.id)!).$1, size: 18, color: accent),
                   label: Text(w.english,
                       style: TextStyle(fontWeight: FontWeight.w800, color: accent)),
                   onPressed: () => SpeechService.instance.speak(w.english),

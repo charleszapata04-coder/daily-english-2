@@ -10,6 +10,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/marked_text.dart';
 import '../../widgets/speak_button.dart';
+import '../../theme/app_icons.dart';
 
 /// Diccionario propio: busca entre las palabras ya desbloqueadas (inglés
 /// o español), con audio, emoji, ejemplos y favoritas.
@@ -105,7 +106,7 @@ class _Row extends StatelessWidget {
     final fav = app.isFavorite(word.id);
     final emoji = WordEmoji.of(word.id);
     return ListTile(
-      leading: emoji == null ? null : Text(emoji, style: const TextStyle(fontSize: 28)),
+      leading: emoji == null ? null : IconBadge(emoji, size: 40),
       title: Text(word.english, style: theme.textTheme.titleMedium),
       subtitle: Text(word.spanish),
       trailing: Row(

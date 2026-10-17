@@ -11,6 +11,7 @@ import '../../theme/lesson_style.dart';
 import '../../widgets/app_card.dart';
 import '../placement/placement_test_screen.dart';
 import 'lesson_screen.dart';
+import '../../theme/app_icons.dart';
 
 /// Pestaña "Curso": camino de lecciones por nivel. Se elige el nivel arriba
 /// (A0…B2) y se ve una línea de tiempo con nodos por clase (hecha, de hoy,
@@ -270,8 +271,8 @@ class _LessonNode extends StatelessWidget {
                   opacity: unlocked ? 1 : 0.5,
                   child: Row(
                     children: [
-                      Text(LessonStyle.emoji(lesson.title, lesson.levelCode),
-                          style: const TextStyle(fontSize: 26)),
+                      IconBadge(LessonStyle.emoji(lesson.title, lesson.levelCode),
+                          size: 44, color: LessonStyle.color(lesson.levelCode)),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -382,6 +383,12 @@ IconData _unitIcon(String unitId) {
     case 'u_vida_adulta':
       return CupertinoIcons.building_2_fill;
     // B2-ICONS-START
+    case 'u_b2_enfasis':
+      return CupertinoIcons.exclamationmark_bubble_fill;
+    case 'u_b2_prep':
+      return CupertinoIcons.arrow_branch;
+    case 'u_b2_estilo':
+      return CupertinoIcons.envelope_fill;
     case 'u_b2_condmix':
       return CupertinoIcons.arrow_branch;
     case 'u_b2_indirecto':
@@ -431,7 +438,7 @@ IconData _unitIcon(String unitId) {
     case 'u_b2_tech':
       return CupertinoIcons.device_laptop;
     case 'u_b2_educ':
-      return CupertinoIcons.book_fill;
+      return CupertinoIcons.studentdesk;
     case 'u_b2_sociedad':
       return CupertinoIcons.person_3_fill;
     case 'u_b2_emociones':

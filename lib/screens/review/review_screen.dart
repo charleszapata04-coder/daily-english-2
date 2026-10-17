@@ -16,6 +16,7 @@ import '../../theme/app_colors.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/speak_button.dart';
 import '../../widgets/marked_text.dart';
+import '../../theme/app_icons.dart';
 
 /// Pantalla de Repaso: pregunta -> revelar respuesta -> calificar
 /// (Otra vez / Difícil / Bien / Fácil). Cada calificación se envía a
@@ -262,7 +263,7 @@ class _AnswerCard extends StatelessWidget {
           if (WordEmoji.of(word.id) != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Text(WordEmoji.of(word.id)!, style: const TextStyle(fontSize: 48)),
+              child: IconBadge(WordEmoji.of(word.id)!, size: 84),
             ),
           MarkedText(
             c.en,
