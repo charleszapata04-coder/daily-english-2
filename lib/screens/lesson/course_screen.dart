@@ -438,7 +438,7 @@ IconData _unitIcon(String unitId) {
     case 'u_b2_tech':
       return CupertinoIcons.device_laptop;
     case 'u_b2_educ':
-      return CupertinoIcons.studentdesk;
+      return CupertinoIcons.person_2_fill;
     case 'u_b2_sociedad':
       return CupertinoIcons.person_3_fill;
     case 'u_b2_emociones':
