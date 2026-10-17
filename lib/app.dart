@@ -44,14 +44,18 @@ class _DailyEnglishAppState extends State<DailyEnglishApp> with WidgetsBindingOb
   @override
   Widget build(BuildContext context) {
     final textScale = context.select<AppState, double>((s) => s.profile.textScale);
+    final themeName = context.select<AppState, String>((s) => s.profile.themeMode);
+    final mode = themeName == 'dark'
+        ? ThemeMode.dark
+        : themeName == 'light'
+            ? ThemeMode.light
+            : ThemeMode.system;
     return MaterialApp(
       title: 'Daily English',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      // El tema claro es el predeterminado; el oscuro sigue la
-      // configuración del sistema cuando esté disponible.
-      themeMode: ThemeMode.light,
+      themeMode: mode,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
         child: child!,

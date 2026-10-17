@@ -230,6 +230,21 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
               ],
             ),
             const SizedBox(height: 24),
+            Text('Tema', style: theme.textTheme.labelLarge),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final option in const [('Automático', 'system'), ('Claro', 'light'), ('Oscuro', 'dark')])
+                  ChoiceChip(
+                    label: Text(option.$1),
+                    selected: context.watch<AppState>().profile.themeMode == option.$2,
+                    onSelected: (_) =>
+                        context.read<AppState>().updateProfile(themeMode: option.$2),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 24),
             Text('Recordatorio diario', style: theme.textTheme.labelLarge),
             const SizedBox(height: 8),
             const _ReminderTile(),

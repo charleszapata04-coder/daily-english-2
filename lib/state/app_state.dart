@@ -145,6 +145,7 @@ class AppState extends ChangeNotifier {
     int? newCardsDailyLimit,
     int? reviewDailyLimit,
     double? textScale,
+    String? themeMode,
   }) async {
     profile = profile.copyWith(
       name: name,
@@ -154,6 +155,7 @@ class AppState extends ChangeNotifier {
       newCardsDailyLimit: newCardsDailyLimit,
       reviewDailyLimit: reviewDailyLimit,
       textScale: textScale,
+      themeMode: themeMode,
     );
     await _storage.writeProfile(profile.toJson());
     notifyListeners();

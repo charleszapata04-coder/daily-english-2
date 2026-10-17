@@ -89,6 +89,9 @@ class UserProfile {
   /// Factor de tamaño de letra de toda la app (1.0 = normal).
   final double textScale;
 
+  /// Tema: 'system', 'light' o 'dark'.
+  final String themeMode;
+
   const UserProfile({
     required this.name,
     required this.age,
@@ -99,6 +102,7 @@ class UserProfile {
     this.newCardsDailyLimit = 20,
     this.reviewDailyLimit = 60,
     this.textScale = 1.0,
+    this.themeMode = 'system',
   });
 
   factory UserProfile.empty() => const UserProfile(
@@ -120,6 +124,7 @@ class UserProfile {
     int? newCardsDailyLimit,
     int? reviewDailyLimit,
     double? textScale,
+    String? themeMode,
   }) {
     return UserProfile(
       name: name ?? this.name,
@@ -131,6 +136,7 @@ class UserProfile {
       newCardsDailyLimit: newCardsDailyLimit ?? this.newCardsDailyLimit,
       reviewDailyLimit: reviewDailyLimit ?? this.reviewDailyLimit,
       textScale: textScale ?? this.textScale,
+      themeMode: themeMode ?? this.themeMode,
     );
   }
 
@@ -144,6 +150,7 @@ class UserProfile {
         'newCardsDailyLimit': newCardsDailyLimit,
         'reviewDailyLimit': reviewDailyLimit,
         'textScale': textScale,
+        'themeMode': themeMode,
       };
 
   factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
@@ -159,5 +166,6 @@ class UserProfile {
         newCardsDailyLimit: json['newCardsDailyLimit'] as int? ?? 20,
         reviewDailyLimit: json['reviewDailyLimit'] as int? ?? 60,
         textScale: (json['textScale'] as num?)?.toDouble() ?? 1.0,
+        themeMode: json['themeMode'] as String? ?? 'system',
       );
 }

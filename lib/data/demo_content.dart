@@ -2844,9 +2844,13 @@ class DemoContent {
       'u_b2_enfasis',
       'u_b2_prep',
       'u_b2_estilo',
+      'u_b2_abstracto',
+      'u_b2_academico',
       'u_b2_formacion',
+      'u_b2_verbos',
+      'u_b2_adjetivos',
     ],
-    totalLessons: 207,
+    totalLessons: 227,
   );
 
   static final Map<String, Lesson> _lessonIndex = {for (final l in _allLessons) l.id: l};
