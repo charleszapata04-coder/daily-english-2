@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/motion.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
@@ -14,7 +15,7 @@ import 'lesson_screen.dart';
 import '../../theme/app_icons.dart';
 
 /// Pestaña "Curso": camino de lecciones por nivel. Se elige el nivel arriba
-/// (A0…B2) y se ve una línea de tiempo con nodos por clase (hecha, de hoy,
+/// (A0…C2) y se ve una línea de tiempo con nodos por clase (hecha, de hoy,
 /// bloqueada). Solo se construye lo que se ve (ListView.builder).
 class CourseScreen extends StatefulWidget {
   const CourseScreen({super.key});
@@ -24,7 +25,7 @@ class CourseScreen extends StatefulWidget {
 }
 
 class _CourseScreenState extends State<CourseScreen> {
-  static const _levels = ['A0', 'A1', 'A2', 'B1', 'B2'];
+  static const _levels = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   String? _level;
 
   @override
@@ -101,14 +102,11 @@ class _CourseScreenState extends State<CourseScreen> {
                         style: const TextStyle(
                             color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 12),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: LinearProgressIndicator(
-                        value: total == 0 ? 0 : done / total,
-                        minHeight: 8,
-                        backgroundColor: Colors.white24,
-                        valueColor: const AlwaysStoppedAnimation(Colors.white),
-                      ),
+                    AnimatedBar(
+                      value: total == 0 ? 0 : done / total,
+                      height: 8,
+                      color: Colors.white,
+                      background: Colors.white24,
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -450,6 +448,56 @@ IconData _unitIcon(String unitId) {
     case 'u_b2_registro':
       return CupertinoIcons.pencil;
     // B2-ICONS-END
+    // C1-ICONS-START
+    case 'u_c1_gramatica':
+      return CupertinoIcons.textformat;
+    case 'u_c1_lexico':
+      return CupertinoIcons.lightbulb_fill;
+    case 'u_c1_mundo':
+      return CupertinoIcons.globe;
+    case 'u_c1_gram2':
+      return CupertinoIcons.textformat;
+    case 'u_c1_lex2':
+      return CupertinoIcons.lightbulb_fill;
+    case 'u_c1_ambitos':
+      return CupertinoIcons.briefcase_fill;
+    case 'u_c1_escritura':
+      return CupertinoIcons.pencil;
+    case 'u_c1_mente':
+      return CupertinoIcons.person_2_fill;
+    case 'u_c1_ciencia':
+      return CupertinoIcons.lab_flask;
+    case 'u_c1_naturaleza':
+      return CupertinoIcons.leaf_arrow_circlepath;
+    case 'u_c1_arte2':
+      return CupertinoIcons.paintbrush_fill;
+    case 'u_c1_vida':
+      return CupertinoIcons.heart_fill;
+    case 'u_c2_matiz':
+      return CupertinoIcons.textformat_abc;
+    case 'u_c2_retorica':
+      return CupertinoIcons.quote_bubble_fill;
+    case 'u_c2_idiom':
+      return CupertinoIcons.chat_bubble_2_fill;
+    case 'u_c2_academico':
+      return CupertinoIcons.book_fill;
+    case 'u_c2_negocios':
+      return CupertinoIcons.chart_bar_fill;
+    case 'u_c2_derecho':
+      return CupertinoIcons.shield_fill;
+    case 'u_c2_medicina':
+      return CupertinoIcons.heart_circle_fill;
+    case 'u_c2_tecno':
+      return CupertinoIcons.bolt_fill;
+    case 'u_c2_filosofia':
+      return CupertinoIcons.lightbulb;
+    case 'u_c2_historia':
+      return CupertinoIcons.clock_fill;
+    case 'u_c2_lengua':
+      return CupertinoIcons.doc_text_fill;
+    case 'u_c2_maestria':
+      return CupertinoIcons.star_circle_fill;
+    // C1-ICONS-END
     default:
       return CupertinoIcons.book_fill;
   }

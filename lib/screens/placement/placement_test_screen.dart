@@ -8,7 +8,7 @@ import '../../theme/app_colors.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/primary_button.dart';
 
-/// Test de nivel: 25 preguntas (5 por nivel A0-B2). Al terminar recomienda
+/// Test de nivel: 35 preguntas (5 por nivel A0-C2). Al terminar recomienda
 /// un nivel y, si el alumno quiere, salta el curso hasta ahí (marca como
 /// completadas las clases anteriores).
 class PlacementTestScreen extends StatefulWidget {

@@ -65,6 +65,8 @@ class GameService {
     Achievement('level_A2', 'Nivel A2', 'Primera clase A2', CupertinoIcons.star_fill),
     Achievement('level_B1', 'Nivel B1', 'Primera clase B1', CupertinoIcons.star_fill),
     Achievement('level_B2', 'Nivel B2', 'Primera clase B2', CupertinoIcons.star_fill),
+    Achievement('level_C1', 'Nivel C1', 'Primera clase C1', CupertinoIcons.star_fill),
+    Achievement('level_C2', 'Nivel C2', 'Primera clase C2', CupertinoIcons.star_fill),
   ];
 
   Future<void> load() async {

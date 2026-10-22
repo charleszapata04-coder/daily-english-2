@@ -40,6 +40,7 @@ class SpeechService {
   /// Un `speak` o `stop` posterior cancela la lectura en curso.
   Future<void> speakSegments(
     List<(String, String)> segments, {
+    bool slow = false,
     void Function()? onDone,
   }) async {
     final mine = ++_gen;
@@ -51,7 +52,7 @@ class SpeechService {
         final clean = text.replaceAll('*', '').trim();
         if (clean.isEmpty) continue;
         await _tts.setLanguage(lang == 'es' ? 'es-ES' : 'en-US');
-        await _tts.setSpeechRate(lang == 'es' ? 0.5 : 0.42);
+        await _tts.setSpeechRate(lang == 'es' ? 0.5 : (slow ? 0.3 : 0.42));
         await _tts.speak(clean);
       }
       if (mine == _gen) onDone?.call();

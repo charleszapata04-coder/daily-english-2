@@ -10,10 +10,10 @@ class PlacementQuestion {
 class PlacementTest {
   PlacementTest._();
 
-  static const List<String> levels = ['A0', 'A1', 'A2', 'B1', 'B2'];
+  static const List<String> levels = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
   /// Primera clase de cada nivel (a dónde saltar según el resultado).
-  static const Map<String, String> startLesson = {'A0': 'l_c1', 'A1': 'l_c11', 'A2': 'l_c55', 'B1': 'l_c95', 'B2': 'l_c145'};
+  static const Map<String, String> startLesson = {'A0': 'l_c1', 'A1': 'l_c11', 'A2': 'l_c55', 'B1': 'l_c95', 'B2': 'l_c145', 'C1': 'l_c265', 'C2': 'l_c361'};
 
   static const List<PlacementQuestion> questions = [
     PlacementQuestion('A0', '¿Qué significa "apple"?', ['manzana', 'casa', 'perro', 'libro'], 0),
@@ -41,10 +41,20 @@ class PlacementTest {
     PlacementQuestion('B2', 'Completa: "I wish I ___ more time to study."', ['have', 'had', 'would have', 'will have'], 1),
     PlacementQuestion('B2', 'Completa: "She looks upset. She must ___ the news already."', ['hear', 'heard', 'have heard', 'be hearing'], 2),
     PlacementQuestion('B2', 'Completa: "Hardly ___ arrived when it started to rain."', ['we had', 'had we', 'did we', 'we have'], 1),
+    PlacementQuestion('C1', 'Completa: "Not only ___ the exam, but she also got the top score."', ['she passed', 'did she pass', 'she did pass', 'passed she'], 1),
+    PlacementQuestion('C1', 'Completa: "It is essential that every student ___ the form."', ['submits', 'submit', 'submitted', 'will submit'], 1),
+    PlacementQuestion('C1', 'Completa: "___ you need help, just call me."', ['Should', 'Would', 'Were', 'Had'], 0),
+    PlacementQuestion('C1', '¿Qué significa "The deal fell through"?', ['El trato se canceló', 'El trato se firmó', 'El trato mejoró', 'El trato se retrasó'], 0),
+    PlacementQuestion('C1', 'Completa: "He is said ___ very generous."', ['being', 'to be', 'be', 'that is'], 1),
+    PlacementQuestion('C2', 'Completa: "Were it not for your help, I ___ failed."', ['would have', 'will have', 'had', 'would'], 0),
+    PlacementQuestion('C2', '¿Qué significa "to bite the bullet"?', ['Aguantar y afrontar algo difícil', 'Comer demasiado rápido', 'Disparar un arma', 'Rendirse'], 0),
+    PlacementQuestion('C2', 'Completa: "Little ___ he know that the door was open."', ['did', 'does', 'has', 'was'], 0),
+    PlacementQuestion('C2', '¿Cuál es el significado de "ubiquitous"?', ['Presente en todas partes', 'Muy escaso', 'Peligroso', 'Antiguo'], 0),
+    PlacementQuestion('C2', 'Completa: "The report, ___ findings surprised everyone, was published."', ['whose', 'which', 'who', 'that'], 0),
   ];
 
   /// Un nivel se "supera" con 3 aciertos de 5. El nivel recomendado es el
-  /// primero que NO se supera (se empieza ahí); si se superan todos, B2.
+  /// primero que NO se supera (se empieza ahí); si se superan todos, C2.
   static String recommendedLevel(List<int?> answers) {
     for (final level in levels) {
       var ok = 0;
@@ -53,6 +63,6 @@ class PlacementTest {
       }
       if (ok < 3) return level;
     }
-    return 'B2';
+    return 'C2';
   }
 }

@@ -1,6 +1,9 @@
 import 'dart:math';
 
+import '../../services/practice_log.dart';
+import '../../services/feedback_service.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/motion.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -98,7 +101,20 @@ class _LessonScreenState extends State<LessonScreen> {
       if (_lastCorrect) _correctCount++;
     });
     _lastCorrect ? HapticFeedback.lightImpact() : HapticFeedback.heavyImpact();
+    _logPractice(_lastCorrect);
     if (!_lastCorrect) _noteMistake();
+  }
+
+  /// Registra el intento para "Mi dominio" y los errores recurrentes.
+  void _logPractice(bool ok) {
+    final ex = lesson.exercises[_exerciseIndex];
+    final ref = '${lesson.id}|${ex.id}';
+    PracticeLog.instance.recordEvent('vocabulary', ok, ref: ref);
+    if (ok) {
+      PracticeLog.instance.clearError(ref);
+    } else {
+      PracticeLog.instance.recordError(ref, ErrorType.unclassified);
+    }
   }
 
   void _noteMistake() {
@@ -117,6 +133,7 @@ class _LessonScreenState extends State<LessonScreen> {
       if (correct) _correctCount++;
     });
     correct ? HapticFeedback.lightImpact() : HapticFeedback.heavyImpact();
+    _logPractice(correct);
     if (!correct) _noteMistake();
   }
 
@@ -162,14 +179,10 @@ class _LessonScreenState extends State<LessonScreen> {
             // Línea de progreso fina, sin barra gruesa ni porcentaje.
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(2),
-                child: LinearProgressIndicator(
-                  value: _overallProgress,
-                  minHeight: 3,
-                  backgroundColor: Theme.of(context).dividerColor.withOpacity(0.5),
-                  valueColor: const AlwaysStoppedAnimation(AppColors.primary),
-                ),
+              child: AnimatedBar(
+                value: _overallProgress,
+                height: 3,
+                color: AppColors.primary,
               ),
             ),
             Expanded(child: _buildStage(context, appState)),
@@ -1100,6 +1113,9 @@ class _InteractiveExerciseState extends State<_InteractiveExercise> {
 
   Widget _feedback(BuildContext context, String correctText) {
     final theme = Theme.of(context);
+    final fb = (!_ok && ex.type == ExerciseType.typing && _text.text.trim().isNotEmpty)
+        ? FeedbackService.checkExercise(ex, _text.text)
+        : null;
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: TweenAnimationBuilder<double>(
@@ -1116,7 +1132,9 @@ class _InteractiveExerciseState extends State<_InteractiveExercise> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              _ok ? '¡Correcto!' : 'Respuesta: $correctText',
+              _ok
+                  ? '¡Correcto!'
+                  : 'Respuesta: $correctText${fb == null ? '' : '\n${fb.message}'}',
               style: theme.textTheme.bodyLarge,
             ),
           ),

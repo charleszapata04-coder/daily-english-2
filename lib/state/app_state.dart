@@ -237,7 +237,13 @@ class AppState extends ChangeNotifier {
       _uwCache = CourseProgress.unlockedWordIds(_likes, _completedLessonIds);
       _uwEpoch = _epoch;
     }
-    return _uwCache;
+    // Las palabras del diccionario ya aprendidas (mini-clase completada)
+    // también cuentan como desbloqueadas para Repaso, Escucha, etc.
+    return {
+      ..._uwCache,
+      for (final id in wordProgress.keys)
+        if (id.startsWith('d_')) id,
+    };
   }
 
   /// La "clase de hoy": la primera lección sin completar, en el orden
@@ -350,7 +356,10 @@ class AppState extends ChangeNotifier {
   /// una vez si hay más pendientes de las que entran en el límite.
   List<String> buildReviewQueue() {
     final due = dueReviewWordIds.take(profile.reviewDailyLimit);
-    final news = newWordIdsToday.take(profile.newCardsDailyLimit);
+    final dictNew = wordProgress.values
+        .where((p) => p.wordId.startsWith('d_') && p.isNew)
+        .map((p) => p.wordId);
+    final news = [...newWordIdsToday, ...dictNew].take(profile.newCardsDailyLimit);
     return [...due, ...news];
   }
 
@@ -572,6 +581,16 @@ class AppState extends ChangeNotifier {
 
   Future<bool> completeDictEntry(String id) async {
     final first = await game.markDictDone(id);
+    // Vincula la palabra al repaso espaciado (FSRS): entra como tarjeta nueva.
+    if (!wordProgress.containsKey(id)) {
+      final entry = WordProgress.newCard(
+        wordId: id,
+        originLessonId: 'dictionary',
+        unlockedAt: DateTime.now(),
+      );
+      wordProgress[id] = entry;
+      await _progress.saveWordProgress(entry);
+    }
     notifyListeners();
     return first;
   }

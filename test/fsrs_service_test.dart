@@ -76,72 +76,78 @@ void main() {
   group('FsrsService — fase de aprendizaje con pasos fijos', () {
     final t0 = DateTime.utc(2026, 1, 1, 12);
 
-    test('tarjeta nueva: Otra vez 1 min, Difícil 10 min, Bien 1 día, Fácil 3 días', () {
+    test('tarjeta nueva: Otra vez 1 min, Difícil 10 min, Bien 15 min, Fácil 3 días', () {
       final preview = service.previewDueDates(newCard(), at: t0);
 
       expect(preview[fsrs.Rating.again]!.difference(t0), const Duration(minutes: 1));
       expect(preview[fsrs.Rating.hard]!.difference(t0), const Duration(minutes: 10));
-      expect(preview[fsrs.Rating.good]!.difference(t0), const Duration(days: 1));
+      expect(preview[fsrs.Rating.good]!.difference(t0), const Duration(minutes: 15));
       expect(preview[fsrs.Rating.easy]!.difference(t0), const Duration(days: 3));
     });
 
-    test('Otra vez y Difícil dejan la tarjeta aprendiendo; Bien y Fácil la gradúan a Review', () {
+    test('primer Bien: 15 min y sigue aprendiendo; segundo Bien: 1 día y se gradúa', () {
+      final first = service.review(newCard(), fsrs.Rating.good, at: t0);
+      expect(first.state, fsrs.State.learning);
+      expect(first.due.difference(t0), const Duration(minutes: 15));
+
+      final t1 = t0.add(const Duration(minutes: 15));
+      final second = service.review(first, fsrs.Rating.good, at: t1);
+      expect(second.state, fsrs.State.review);
+      expect(second.due.difference(t1), const Duration(days: 1));
+    });
+
+    test('Fácil gradúa de inmediato; Otra vez y Difícil dejan la tarjeta aprendiendo', () {
       expect(service.review(newCard(), fsrs.Rating.again, at: t0).state, fsrs.State.learning);
       expect(service.review(newCard(), fsrs.Rating.hard, at: t0).state, fsrs.State.learning);
-      expect(service.review(newCard(), fsrs.Rating.good, at: t0).state, fsrs.State.review);
       expect(service.review(newCard(), fsrs.Rating.easy, at: t0).state, fsrs.State.review);
     });
 
-    test('una tarjeta en aprendizaje sigue con los pasos fijos hasta graduarse', () {
-      final afterAgain = service.review(newCard(), fsrs.Rating.again, at: t0);
+    test('segunda repetición con "Otra vez": vuelve a 15 min y luego Bien pasa a 1 día', () {
+      final first = service.review(newCard(), fsrs.Rating.good, at: t0);
+      final t1 = t0.add(const Duration(minutes: 15));
+      final again = service.review(first, fsrs.Rating.again, at: t1);
+      expect(again.state, fsrs.State.learning);
+      expect(again.due.difference(t1), const Duration(minutes: 15));
+
+      final t2 = t1.add(const Duration(minutes: 15));
+      final good = service.review(again, fsrs.Rating.good, at: t2);
+      expect(good.state, fsrs.State.review);
+      expect(good.due.difference(t2), const Duration(days: 1));
+    });
+
+    test('Otra vez en la primera repetición sigue siendo 1 min y Bien después da 15 min', () {
+      final again = service.review(newCard(), fsrs.Rating.again, at: t0);
+      expect(again.due.difference(t0), const Duration(minutes: 1));
       final t1 = t0.add(const Duration(minutes: 2));
-      final preview = service.previewDueDates(afterAgain, at: t1);
-
-      expect(preview[fsrs.Rating.again]!.difference(t1), const Duration(minutes: 1));
-      expect(preview[fsrs.Rating.good]!.difference(t1), const Duration(days: 1));
-
-      final graduated = service.review(afterAgain, fsrs.Rating.good, at: t1);
-      expect(graduated.state, fsrs.State.review);
+      final good = service.review(again, fsrs.Rating.good, at: t1);
+      expect(good.state, fsrs.State.learning);
+      expect(good.due.difference(t1), const Duration(minutes: 15));
     });
 
     test('ya graduada, el intervalo lo decide FSRS (no el paso fijo de 1 día)', () {
-      final graduated = service.review(newCard(), fsrs.Rating.good, at: t0);
-      final t1 = t0.add(const Duration(days: 1));
-      final second = service.review(graduated, fsrs.Rating.good, at: t1);
+      var card = service.review(newCard(), fsrs.Rating.good, at: t0);
+      card = service.review(card, fsrs.Rating.good, at: t0.add(const Duration(minutes: 15)));
+      final t1 = t0.add(const Duration(days: 1, minutes: 15));
+      final third = service.review(card, fsrs.Rating.good, at: t1);
 
-      expect(second.state, fsrs.State.review);
-      expect(second.due.difference(t1) > const Duration(days: 1), isTrue);
+      expect(third.state, fsrs.State.review);
+      expect(third.due.difference(t1) > const Duration(days: 1), isTrue);
     });
 
-    test('fallar una tarjeta en Review ("Otra vez") la manda a Relearning con 1 minuto', () {
+    test('fallar una tarjeta en Review la manda a Relearning con 15 min y luego Bien a 1 día', () {
       var card = service.review(newCard(), fsrs.Rating.good, at: t0);
-      card = service.review(card, fsrs.Rating.good, at: t0.add(const Duration(days: 1)));
+      card = service.review(card, fsrs.Rating.good, at: t0.add(const Duration(minutes: 15)));
       expect(card.state, fsrs.State.review);
 
       final tFail = t0.add(const Duration(days: 10));
       final lapsed = service.review(card, fsrs.Rating.again, at: tFail);
-
       expect(lapsed.state, fsrs.State.relearning);
-      expect(lapsed.due.difference(tFail), const Duration(minutes: 1));
-    });
-  });
+      expect(lapsed.due.difference(tFail), const Duration(minutes: 15));
 
-  group('FsrsService.formatInterval', () {
-    test('minutos, horas y días con redondeo', () {
-      expect(FsrsService.formatInterval(const Duration(minutes: 1)), '1 min');
-      expect(FsrsService.formatInterval(const Duration(minutes: 10)), '10 min');
-      expect(FsrsService.formatInterval(const Duration(hours: 3)), '3 h');
-      expect(FsrsService.formatInterval(const Duration(days: 1)), '1 día');
-      expect(FsrsService.formatInterval(const Duration(days: 3)), '3 días');
-    });
-
-    test('una diferencia de reloj de pocos segundos no cambia el texto', () {
-      expect(
-        FsrsService.formatInterval(const Duration(hours: 23, minutes: 59, seconds: 58)),
-        '1 día',
-      );
-      expect(FsrsService.formatInterval(const Duration(seconds: 58)), '1 min');
-      expect(FsrsService.formatInterval(Duration.zero), 'ahora');
+      final tBack = tFail.add(const Duration(minutes: 15));
+      final back = service.review(lapsed, fsrs.Rating.good, at: tBack);
+      expect(back.state, fsrs.State.review);
+      expect(back.due.difference(tBack), const Duration(days: 1));
     });
   });
 

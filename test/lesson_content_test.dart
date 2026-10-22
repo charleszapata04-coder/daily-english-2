@@ -36,10 +36,10 @@ void main() {
       }
     });
 
-    test('el catálogo tiene unas 2300 palabras sin ids repetidos y todas las clases las referencian bien', () {
+    test('el catálogo tiene unas 4400 palabras sin ids repetidos y todas las clases las referencian bien', () {
       final ids = DemoContent.words.map((w) => w.id).toList();
       expect(ids.toSet().length, ids.length);
-      expect(ids.length, greaterThanOrEqualTo(2330));
+      expect(ids.length, greaterThanOrEqualTo(4380));
       for (final l in lessons) {
         for (final id in l.wordIds) {
           expect(DemoContent.wordById(id), isNotNull, reason: '${l.id}: $id');

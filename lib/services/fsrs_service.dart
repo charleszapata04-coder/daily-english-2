@@ -12,13 +12,17 @@ import 'package:fsrs/fsrs.dart' as fsrs;
 ///
 /// 1. **Fase de aprendizaje (pasos fijos)**: una tarjeta nueva, o una que
 ///    todavía no se "graduó" (estado distinto de Review), usa estos
-///    intervalos fijos sin importar el historial:
-///    - Otra vez → 1 minuto
-///    - Difícil  → 10 minutos
-///    - Bien     → 1 día   (la tarjeta se gradúa a Review)
-///    - Fácil    → 3 días  (la tarjeta se gradúa a Review)
+///    intervalos fijos sin importar el historial. Hay DOS repeticiones
+///    antes de pasar a días:
+///    - Primera repetición (tarjeta nueva):
+///      Otra vez → 1 min, Difícil → 10 min, Bien → 15 min (sigue
+///      aprendiendo), Fácil → 3 días (se gradúa de inmediato).
+///    - Segunda repetición (ya se repitió a los 15 min):
+///      Bien → 1 día (ahora sí se gradúa a Review), Fácil → 3 días,
+///      Difícil → 10 min, Otra vez → vuelve a 15 min y, al acertar con
+///      Bien, pasa a 1 día.
 ///    Una tarjeta ya graduada que se falla ("Otra vez") vuelve a esta
-///    fase (estado Relearning) con 1 minuto.
+///    fase (estado Relearning): 15 min y, con Bien, 1 día.
 /// 2. **Fase de repaso (regla de repetición espaciada)**: una vez
 ///    graduada, el intervalo lo decide FSRS según la estabilidad y la
 ///    dificultad de ESA palabra (cada una termina con su propia fecha).
@@ -32,12 +36,23 @@ import 'package:fsrs/fsrs.dart' as fsrs;
 /// comportamiento sea determinista y las pruebas unitarias reproducibles.
 class FsrsService {
   /// Intervalos fijos de la fase de aprendizaje (ver doc de la clase).
-  static const Map<fsrs.Rating, Duration> fixedSteps = {
-    fsrs.Rating.again: Duration(minutes: 1),
-    fsrs.Rating.hard: Duration(minutes: 10),
-    fsrs.Rating.good: Duration(days: 1),
-    fsrs.Rating.easy: Duration(days: 3),
-  };
+  static const Duration shortRepeat = Duration(minutes: 15);
+
+  /// Intervalo fijo según la calificación y si la tarjeta ya hizo su
+  /// repetición corta (`secondStep`: ya pasó por los 15 min o es una
+  /// recaída).
+  static Duration fixedStep(fsrs.Rating rating, {required bool secondStep}) {
+    switch (rating) {
+      case fsrs.Rating.again:
+        return secondStep ? shortRepeat : const Duration(minutes: 1);
+      case fsrs.Rating.hard:
+        return const Duration(minutes: 10);
+      case fsrs.Rating.good:
+        return secondStep ? const Duration(days: 1) : shortRepeat;
+      case fsrs.Rating.easy:
+        return const Duration(days: 3);
+    }
+  }
 
   final fsrs.Scheduler _scheduler;
 
@@ -75,27 +90,34 @@ class FsrsService {
       return scheduled;
     }
 
-    // Fase de aprendizaje o recaída: pasos fijos.
+    // Fase de aprendizaje o recaída: pasos fijos. `step` 1 = ya hizo la
+    // repetición de 15 min (o es una recaída): el siguiente "Bien" gradúa.
+    final secondStep = lapsed || (card.step ?? 0) >= 1;
     final graduates = inLearning &&
-        (rating == fsrs.Rating.good || rating == fsrs.Rating.easy);
+        (rating == fsrs.Rating.easy ||
+            (rating == fsrs.Rating.good && secondStep));
     final fsrs.State newState;
+    int newStep;
     if (graduates) {
       newState = fsrs.State.review;
+      newStep = 0;
     } else if (lapsed) {
       newState = fsrs.State.relearning;
+      newStep = 1;
     } else {
-      // Otra vez/Difícil en aprendizaje: se queda donde estaba
-      // (Learning para una nueva, Relearning para una recaída).
+      // Sigue aprendiendo (Learning para una nueva, Relearning para una
+      // recaída). "Bien" en la primera repetición pasa al paso 1.
       newState = card.state;
+      newStep = rating == fsrs.Rating.good ? 1 : (card.step ?? 0);
     }
 
     return fsrs.Card(
       cardId: scheduled.cardId,
       state: newState,
-      step: scheduled.step,
+      step: newStep,
       stability: scheduled.stability,
       difficulty: scheduled.difficulty,
-      due: reviewAt.add(fixedSteps[rating]!),
+      due: reviewAt.add(fixedStep(rating, secondStep: secondStep)),
       lastReview: scheduled.lastReview ?? reviewAt,
     );
   }
@@ -109,7 +131,7 @@ class FsrsService {
 
   /// Vista previa de "a qué fecha quedaría programada" cada una de las 4
   /// calificaciones, SIN mutar la tarjeta real — se usa para mostrar
-  /// "1 min / 10 min / 1 día / 3 días" junto a cada botón de Repaso,
+  /// "1 min / 10 min / 15 min / 1 día / 3 días" junto a cada botón de Repaso,
   /// como en Anki.
   Map<fsrs.Rating, DateTime> previewDueDates(fsrs.Card card, {DateTime? at}) {
     final preview = <fsrs.Rating, DateTime>{};

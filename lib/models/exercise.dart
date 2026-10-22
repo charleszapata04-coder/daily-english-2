@@ -1,3 +1,5 @@
+import '../services/answer_matcher.dart';
+
 /// Tipos de ejercicio dentro de una lección.
 enum ExerciseType {
   /// Selección múltiple (la respuesta es `options[correctIndex]`).
@@ -72,9 +74,7 @@ class Exercise {
   bool checkText(String input) {
     final a = answer;
     if (a == null) return false;
-    final given = normalize(input);
-    if (given.isEmpty) return false;
-    return a.split('|').any((option) => normalize(option) == given);
+    return AnswerMatcher.matches(input, a.split('|'));
   }
 
   bool checkOrder(List<String> chosen) {

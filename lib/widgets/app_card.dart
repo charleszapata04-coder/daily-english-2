@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'motion.dart';
 
 /// Tarjeta reutilizable usada en toda la app para dar consistencia
 /// visual (Home, Lesson, Progress, etc.). Estilo "premium": sin borde
@@ -45,14 +46,7 @@ class AppCard extends StatelessWidget {
 
     if (onTap == null) return card;
 
-    return Material(
-      color: Colors.transparent,
-      borderRadius: radius,
-      child: InkWell(
-        borderRadius: radius,
-        onTap: onTap,
-        child: card,
-      ),
-    );
+    // Se encoge al pulsar y rebota al soltar (como las tarjetas de iOS).
+    return Pressable(onTap: onTap, child: card);
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/motion.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -12,20 +13,22 @@ import '../lesson/lesson_screen.dart';
 import '../practice/achievements_screen.dart';
 import '../practice/dictionary_screen.dart';
 import '../practice/listening_screen.dart';
+import '../practice/practice_hub_screen.dart';
+import '../practice/assessment_screen.dart';
 import '../practice/quick_review_screen.dart';
 import '../profile/profile_edit_screen.dart';
 import '../shell/main_shell.dart';
 
 /// Pantalla principal (diseño renovado): saludo + racha, tarjeta héroe
 /// con degradado para continuar la clase, anillo del nivel actual,
-/// semana de actividad, repasos, y el camino A0 → B2.
+/// semana de actividad, repasos, y el camino A0 → C2.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  static const _levels = ['A0', 'A1', 'A2', 'B1', 'B2'];
+  static const _levels = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   static const _levelNames = {
     'A0': 'Inicial', 'A1': 'Principiante', 'A2': 'Elemental',
-    'B1': 'Intermedio', 'B2': 'Intermedio alto',
+    'B1': 'Intermedio', 'B2': 'Intermedio alto', 'C1': 'Avanzado', 'C2': 'Maestría',
   };
 
   @override
@@ -51,7 +54,7 @@ class HomeScreen extends StatelessWidget {
         (totals[lv] ?? 0) == 0 ? 0 : (dones[lv] ?? 0) / totals[lv]!;
     final current = _levels.firstWhere(
         (lv) => (totals[lv] ?? 0) > 0 && ratioOf(lv) < 1,
-        orElse: () => 'B2');
+        orElse: () => 'C2');
     final week = appState.last30DaysActivity.sublist(23);
     final todayWeekday = DateTime.now().weekday; // 1 = lunes
 
@@ -150,7 +153,8 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             // Tarjeta héroe con degradado.
-            GestureDetector(
+            FadeSlideIn(
+              child: Pressable(
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => LessonScreen(lesson: lesson)),
               ),
@@ -238,6 +242,7 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
             ),
             const SizedBox(height: 14),
             // Nivel actual (anillo) + repasos.
@@ -349,13 +354,15 @@ class HomeScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Nivel de usuario · ${appState.totalXp} XP',
-                            style: theme.textTheme.titleSmall),
+                        CountUp(
+                          value: appState.totalXp,
+                          builder: (v) => Text('Nivel de usuario · $v XP',
+                              style: theme.textTheme.titleSmall),
+                        ),
                         const SizedBox(height: 6),
-                        LinearProgressIndicator(
+                        AnimatedBar(
                           value: appState.levelProgress,
-                          minHeight: 6,
-                          borderRadius: BorderRadius.circular(6),
+                          height: 6,
                           color: AppColors.primary,
                         ),
                       ],
@@ -399,6 +406,20 @@ class HomeScreen extends StatelessWidget {
                   page: const DictionaryScreen(),
                 ),
                 _PracticeTile(
+                  icon: CupertinoIcons.square_stack_3d_up,
+                  label: 'Práctica extra',
+                  sub: 'Lectura, escribir...',
+                  color: AppColors.info,
+                  page: const PracticeHubScreen(),
+                ),
+                _PracticeTile(
+                  icon: CupertinoIcons.chart_bar,
+                  label: 'Mi dominio',
+                  sub: 'Pruebas y errores',
+                  color: AppColors.warning,
+                  page: const AssessmentScreen(),
+                ),
+                _PracticeTile(
                   icon: CupertinoIcons.rosette,
                   label: 'Logros',
                   sub: '${appState.game.unlocked.length}/${GameService.all.length}',
@@ -439,7 +460,7 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               '${appState.completedLessonsCount} de '
-              '${DemoContent.course.totalLessons} clases completadas · niveles A0 a B2',
+              '${DemoContent.course.totalLessons} clases completadas · niveles A0 a C2',
               style: theme.textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),
@@ -468,7 +489,8 @@ class _StreakPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(CupertinoIcons.flame_fill, color: AppColors.warning, size: 18),
+          const Pulse(
+              child: Icon(CupertinoIcons.flame_fill, color: AppColors.warning, size: 18)),
           const SizedBox(width: 4),
           Text('$streak',
               style: const TextStyle(
@@ -500,16 +522,27 @@ class _Ring extends StatelessWidget {
               color: theme.colorScheme.surfaceContainerHighest,
             ),
           ),
-          SizedBox.expand(
-            child: CircularProgressIndicator(
-              value: value.clamp(0.0, 1.0),
-              strokeWidth: 7,
-              strokeCap: StrokeCap.round,
-              color: AppColors.primary,
+          TweenAnimationBuilder<double>(
+            tween: Tween(end: value.clamp(0.0, 1.0)),
+            duration: const Duration(milliseconds: 900),
+            curve: Curves.easeOutCubic,
+            builder: (_, v, __) => Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox.expand(
+                  child: CircularProgressIndicator(
+                    value: v,
+                    strokeWidth: 7,
+                    strokeCap: StrokeCap.round,
+                    color: AppColors.primary,
+                  ),
+                ),
+                Text('${(v * 100).round()}%',
+                    style: theme.textTheme.labelLarge
+                        ?.copyWith(fontWeight: FontWeight.w700)),
+              ],
             ),
           ),
-          Text('${(value * 100).round()}%',
-              style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
         ],
       ),
     );

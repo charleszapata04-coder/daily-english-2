@@ -4,10 +4,13 @@ import '../models/lesson.dart';
 import '../models/unit.dart';
 import '../models/vocabulary_word.dart';
 import '../services/course_progress.dart';
+import 'dictionary_links.dart';
 import 'a1_content.dart';
 import 'a2_content.dart';
 import 'b1_content.dart';
 import 'b2_content.dart';
+import 'c1_content.dart';
+import 'c2_content.dart';
 
 /// Contenido real del Bloque 1 (Clases 1-10) del nivel A0, organizado en
 /// 4 unidades. Es el curso que el usuario entregó para integrar en la app;
@@ -23,7 +26,7 @@ class DemoContent {
 
   // ---------------------------- Vocabulario ----------------------------
 
-  static const List<VocabularyWord> words = [..._a0Words, ...A1Content.words, ...A2Content.words, ...B1Content.words, ...B2Content.words];
+  static const List<VocabularyWord> words = [..._a0Words, ...A1Content.words, ...A2Content.words, ...B1Content.words, ...B2Content.words, ...C1Content.words, ...C2Content.words];
 
   static const List<VocabularyWord> _a0Words = [
     VocabularyWord(
@@ -2759,11 +2762,13 @@ class DemoContent {
     ...A2Content.lessons,
     ...B1Content.lessons,
     ...B2Content.lessons,
+    ...C1Content.lessons,
+    ...C2Content.lessons,
   ];
 
   // ------------------------------- Unidades -------------------------------
 
-  static const List<CourseUnit> units = [..._a0Units, ...A1Content.units, ...A2Content.units, ...B1Content.units, ...B2Content.units];
+  static const List<CourseUnit> units = [..._a0Units, ...A1Content.units, ...A2Content.units, ...B1Content.units, ...B2Content.units, ...C1Content.units, ...C2Content.units];
 
   static const List<CourseUnit> _a0Units = [
     CourseUnit(
@@ -2794,7 +2799,7 @@ class DemoContent {
 
   static const Course course = Course(
     id: 'c_daily_english',
-    title: 'Daily English · Niveles A0 a B2',
+    title: 'Daily English · Niveles A0 a C2',
     unitIds: [
       'u_primeros_pasos',
       'u_saludos',
@@ -2849,8 +2854,44 @@ class DemoContent {
       'u_b2_formacion',
       'u_b2_verbos',
       'u_b2_adjetivos',
+      'u_b2_trabajo',
+      'u_b2_finanzas',
+      'u_b2_ley',
+      'u_b2_politica',
+      'u_b2_medios',
+      'u_b2_ciencia',
+      'u_b2_salud',
+      'u_b2_ambiente',
+      'u_b2_tech',
+      'u_b2_educ',
+      'u_b2_sociedad',
+      'u_b2_emociones',
+      'u_b2_arte',
+      'u_b2_viajes',
+      'u_b2_registro',
+      'u_c1_gramatica',
+      'u_c1_lexico',
+      'u_c1_mundo',
+      'u_c1_gram2',
+      'u_c1_lex2',
+      'u_c1_ambitos',
+      'u_c1_escritura',
+      'u_c1_mente',
+      'u_c1_ciencia',
+      'u_c1_naturaleza',
+      'u_c1_arte2',
+      'u_c1_vida',
+      'u_c2_matiz',
+      'u_c2_retorica',
+      'u_c2_idiom',
+      'u_c2_academico',
+      'u_c2_negocios',
+      'u_c2_derecho',
+      'u_c2_medicina',
+      'u_c2_tecno',
+      'u_c2_filosofia',
     ],
-    totalLessons: 227,
+    totalLessons: 432,
   );
 
   static final Map<String, Lesson> _lessonIndex = {for (final l in _allLessons) l.id: l};
@@ -2858,7 +2899,8 @@ class DemoContent {
 
   static Lesson? lessonById(String id) => _lessonIndex[id];
 
-  static VocabularyWord? wordById(String id) => _wordIndex[id];
+  static VocabularyWord? wordById(String id) =>
+      _wordIndex[id] ?? (DictionaryLinks.isDictId(id) ? DictionaryLinks.word(id) : null);
 
   static CourseUnit? unitById(String id) {
     for (final u in units) {

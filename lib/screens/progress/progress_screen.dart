@@ -155,7 +155,7 @@ class ProgressScreen extends StatelessWidget {
                 Text(
                   '${appState.completedLessonsCount} de '
                   '${DemoContent.course.totalLessons} clases '
-                  '· niveles A0 a B2',
+                  '· niveles A0 a C2',
                   style: theme.textTheme.bodySmall,
                 ),
               ],

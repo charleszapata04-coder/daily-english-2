@@ -11,6 +11,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/primary_button.dart';
+import '../../services/speech_service.dart';
 import '../../widgets/speak_button.dart';
 
 /// Repaso rápido: 2 minutos con cuenta atrás. Si hay palabras vencidas
@@ -31,6 +32,7 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
   int _known = 0;
   int _seen = 0;
   bool _revealed = false;
+  int _spokenIndex = -1; // tarjeta cuya palabra ya se leyó en voz alta
   int _left = _seconds;
   Timer? _timer;
   bool _done = false;
@@ -69,6 +71,7 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
       _known = 0;
       _seen = 0;
       _revealed = false;
+      _spokenIndex = -1;
       _left = _seconds;
       _done = words.isEmpty;
     });
@@ -131,6 +134,13 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
   Widget _card(ThemeData theme) {
     if (_queue.isEmpty) return const SizedBox.shrink();
     final w = _queue[_i];
+    // La palabra se lee sola al aparecer la tarjeta (una vez).
+    if (_spokenIndex != _i) {
+      _spokenIndex = _i;
+      final text = w.english;
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => SpeechService.instance.speak(text));
+    }
     final mm = (_left ~/ 60).toString();
     final ss = (_left % 60).toString().padLeft(2, '0');
     return Column(

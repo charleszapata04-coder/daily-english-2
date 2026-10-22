@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 import 'package:fsrs/fsrs.dart' as fsrs;
 import 'package:provider/provider.dart';
 
@@ -11,6 +12,7 @@ import '../../data/word_emoji.dart';
 import '../../models/review_record.dart';
 import '../../models/vocabulary_word.dart';
 import '../../services/fsrs_service.dart';
+import '../../services/speech_service.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_card.dart';
@@ -40,6 +42,7 @@ class ReviewScreen extends StatefulWidget {
 
 class _ReviewScreenState extends State<ReviewScreen> {
   bool _revealed = false;
+  String? _spokenKey; // tarjeta cuya frase ya se leyó en voz alta
   List<String>? _queue;
   int _reviewedInSession = 0;
   int _againCount = 0;
@@ -57,8 +60,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   Future<void> _grade(AppState appState, String wordId, fsrs.Rating rating) async {
+    HapticFeedback.selectionClick();
     await appState.reviewWord(wordId, rating);
-    // Fase de aprendizaje (Otra vez = 1 min, Difícil = 10 min): la palabra
+    // Fase de aprendizaje (Otra vez = 1 min, Difícil = 10 min, Bien = 15 min): la palabra
     // vuelve al final de ESTA sesión en vez de esperar al día siguiente,
     // igual que Anki muestra antes de tiempo las tarjetas que vencen en
     // minutos cuando ya no queda otra cosa por repasar.
@@ -72,6 +76,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       _reviewedInSession++;
       if (rating == fsrs.Rating.again) _againCount++;
       _revealed = false;
+      _spokenKey = null;
     });
   }
 
@@ -116,6 +121,19 @@ class _ReviewScreenState extends State<ReviewScreen> {
                   return const SizedBox.shrink();
                 }
                 final isNew = progress.isNew;
+                final ctxIdx = _contextPick.putIfAbsent(
+                  wordId,
+                  () => _random.nextInt(WordContexts.forWord(word).length),
+                );
+                // La frase se lee sola al aparecer la tarjeta (una vez).
+                final key = '$wordId#$ctxIdx';
+                if (_spokenKey != key) {
+                  _spokenKey = key;
+                  final all = WordContexts.forWord(word);
+                  final phrase = MarkedText.plain(all[ctxIdx % all.length].en);
+                  WidgetsBinding.instance.addPostFrameCallback(
+                      (_) => SpeechService.instance.speak(phrase));
+                }
                 return Column(
                   children: [
                     Padding(
@@ -144,21 +162,37 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       child: Center(
                         child: Padding(
                           padding: const EdgeInsets.all(20),
-                          child: _revealed
-                              ? _AnswerCard(
-                                  word: word,
-                                  contextIndex: _contextPick.putIfAbsent(
-                                    wordId,
-                                    () => _random.nextInt(WordContexts.forWord(word).length),
-                                  ),
-                                )
-                              : _QuestionCard(
-                                  word: word,
-                                  contextIndex: _contextPick.putIfAbsent(
-                                    wordId,
-                                    () => _random.nextInt(WordContexts.forWord(word).length),
-                                  ),
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 420),
+                            switchInCurve: Curves.easeOutCubic,
+                            switchOutCurve: Curves.easeInCubic,
+                            transitionBuilder: (child, anim) {
+                              // Giro 3D: la tarjeta se voltea al revelar.
+                              final turn = Tween(begin: 1.5708, end: 0.0).animate(anim);
+                              return AnimatedBuilder(
+                                animation: turn,
+                                child: child,
+                                builder: (_, c) => Transform(
+                                  alignment: Alignment.center,
+                                  transform: Matrix4.identity()
+                                    ..setEntry(3, 2, 0.001)
+                                    ..rotateY(turn.value),
+                                  child: c,
                                 ),
+                              );
+                            },
+                            child: _revealed
+                                ? _AnswerCard(
+                                    key: ValueKey('a_$wordId#$ctxIdx'),
+                                    word: word,
+                                    contextIndex: ctxIdx,
+                                  )
+                                : _QuestionCard(
+                                    key: ValueKey('q_$wordId#$ctxIdx'),
+                                    word: word,
+                                    contextIndex: ctxIdx,
+                                  ),
+                          ),
                         ),
                       ),
                     ),
@@ -209,7 +243,7 @@ class _NewOrReviewBadge extends StatelessWidget {
 class _QuestionCard extends StatelessWidget {
   final VocabularyWord word;
   final int contextIndex;
-  const _QuestionCard({required this.word, required this.contextIndex});
+  const _QuestionCard({super.key, required this.word, required this.contextIndex});
 
   @override
   Widget build(BuildContext context) {
@@ -245,7 +279,7 @@ class _QuestionCard extends StatelessWidget {
 class _AnswerCard extends StatelessWidget {
   final VocabularyWord word;
   final int contextIndex;
-  const _AnswerCard({required this.word, required this.contextIndex});
+  const _AnswerCard({super.key, required this.word, required this.contextIndex});
 
   @override
   Widget build(BuildContext context) {

@@ -14,6 +14,10 @@ class LessonStyle {
         return const Color(0xFFD98A1F);
       case 'B2':
         return const Color(0xFF8E54D6);
+      case 'C1':
+        return const Color(0xFFD1453B);
+      case 'C2':
+        return const Color(0xFFB8860B);
       default:
         return const Color(0xFF1B8A5A);
     }
@@ -52,6 +56,10 @@ class LessonStyle {
         return '📙';
       case 'B2':
         return '🎓';
+      case 'C1':
+        return '🏆';
+      case 'C2':
+        return '👑';
       default:
         return '🌱';
     }

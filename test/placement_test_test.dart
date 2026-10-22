@@ -12,8 +12,8 @@ void main() {
     }).toList();
   }
 
-  test('25 preguntas, 5 por nivel, índices correctos válidos', () {
-    expect(PlacementTest.questions.length, 25);
+  test('35 preguntas, 5 por nivel, índices correctos válidos', () {
+    expect(PlacementTest.questions.length, 35);
     for (final l in PlacementTest.levels) {
       expect(PlacementTest.questions.where((q) => q.level == l).length, 5);
     }
@@ -25,8 +25,8 @@ void main() {
   test('el nivel recomendado es el primero que no se supera (3 de 5)', () {
     expect(PlacementTest.recommendedLevel(answers(0)), 'A0');
     expect(PlacementTest.recommendedLevel(answers(2)), 'A0');
-    expect(PlacementTest.recommendedLevel(answers(3)), 'B2');
-    expect(PlacementTest.recommendedLevel(answers(5)), 'B2');
+    expect(PlacementTest.recommendedLevel(answers(3)), 'C2');
+    expect(PlacementTest.recommendedLevel(answers(5)), 'C2');
   });
 
   test('las clases de inicio de cada nivel existen', () {
