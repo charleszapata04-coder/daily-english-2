@@ -58,7 +58,22 @@ class AppState extends ChangeNotifier {
   Map<String, int> mistakes = {};
 
   /// Carga todo el estado persistido. Se llama una vez al iniciar la app.
+  /// Texto del error si la carga inicial falló (se muestra en pantalla en
+  /// vez de dejar la app pegada en el logo).
+  String? bootError;
+
   Future<void> bootstrap() async {
+    try {
+      await _bootstrap().timeout(const Duration(seconds: 25));
+    } catch (e, st) {
+      bootError = '$e\n\n${st.toString().split('\n').take(6).join('\n')}';
+      _loading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _bootstrap() async {
+    bootError = null;
     final storedProfile = await _storage.readProfile();
     if (storedProfile != null) {
       profile = UserProfile.fromJson(storedProfile);

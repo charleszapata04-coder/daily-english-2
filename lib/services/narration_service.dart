@@ -1,3 +1,4 @@
+import 'audio_service.dart';
 import 'speech_service.dart';
 
 /// Un tramo de texto con su idioma ("es" o "en").
@@ -54,6 +55,20 @@ class Narration {
     return lh > 0 ? 'en' : 'es';
   }
 
+  /// Como `split`, pero conserva los trozos entre comillas (Dart omite los
+  /// grupos de captura en `String.split`, y las frases citadas no se leían).
+  static List<String> _splitKeep(String raw) {
+    final out = <String>[];
+    var last = 0;
+    for (final m in _quote.allMatches(raw)) {
+      out.add(raw.substring(last, m.start));
+      out.add(m.group(0)!);
+      last = m.end;
+    }
+    out.add(raw.substring(last));
+    return out;
+  }
+
   /// Segmenta `text`. `lw` = palabras de la clase (ver [lessonWords]).
   static List<NarrationSegment> segment(String text, Set<String> lw) {
     final raw = text.replaceAll(_ipa, ' ').replaceAll('*', '');
@@ -66,7 +81,7 @@ class Narration {
       }
     }
 
-    for (final chunk in raw.split(_quote)) {
+    for (final chunk in _splitKeep(raw)) {
       var c = chunk;
       if (c.trim().isEmpty) continue;
       c = c.replaceAll(RegExp(r'[«»"“”]'), '');
@@ -87,7 +102,19 @@ class Narration {
         onDone: onDone,
       );
 
-  static Future<void> stop() => SpeechService.instance.stop();
+  /// Reproduce el audio grabado de la página `pageId` (si existe); si no,
+  /// lee los tramos con la voz del sistema.
+  static Future<void> playPage(String pageId, List<NarrationSegment> segs,
+      {VoidCallback0? onDone}) async {
+    await SpeechService.instance.stop();
+    final ok = await AudioService.instance.play(pageId, onDone: onDone);
+    if (!ok) await play(segs, onDone: onDone);
+  }
+
+  static Future<void> stop() async {
+    await AudioService.instance.stop();
+    await SpeechService.instance.stop();
+  }
 }
 
 typedef VoidCallback0 = void Function();

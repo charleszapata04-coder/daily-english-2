@@ -56,6 +56,7 @@ class _DailyEnglishAppState extends State<DailyEnglishApp> with WidgetsBindingOb
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: mode,
+      themeAnimationDuration: Duration.zero,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
         child: child!,
@@ -73,6 +74,32 @@ class _RootDecider extends StatelessWidget {
     final appState = context.watch<AppState>();
     if (appState.loading) {
       return const _Splash();
+    }
+    if (appState.bootError != null) {
+      return Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('No se pudo cargar la app',
+                    style: Theme.of(context).textTheme.headlineMedium),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: SelectableText(appState.bootError!),
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: () => appState.bootstrap(),
+                  child: const Text('Reintentar'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
     }
     if (appState.profile.onboardingComplete) {
       return const MainShell();

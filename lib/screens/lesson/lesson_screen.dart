@@ -315,7 +315,7 @@ class _ExplanationViewState extends State<_ExplanationView> {
 
   Future<void> _play() async {
     setState(() => _playing = true);
-    await Narration.play(_segments(), onDone: () {
+    await Narration.playPage('${lesson.id}_${widget.index}', _segments(), onDone: () {
       if (mounted) setState(() => _playing = false);
     });
   }

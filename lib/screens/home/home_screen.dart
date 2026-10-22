@@ -78,6 +78,15 @@ class HomeScreen extends StatelessWidget {
                 ),
                 _StreakPill(streak: appState.streak),
                 const SizedBox(width: 8),
+                IconButton(
+                  tooltip: 'Modo oscuro / claro',
+                  icon: Icon(theme.brightness == Brightness.dark
+                      ? CupertinoIcons.sun_max_fill
+                      : CupertinoIcons.moon_fill),
+                  onPressed: () => appState.updateProfile(
+                    themeMode: theme.brightness == Brightness.dark ? 'light' : 'dark',
+                  ),
+                ),
                 GestureDetector(
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const ProfileEditScreen()),
